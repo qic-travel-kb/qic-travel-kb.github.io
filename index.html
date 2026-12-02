@@ -357,6 +357,24 @@
   .email-subject{font-size:12.8px; color:var(--text); background:var(--bg-2); border:1px solid var(--panel-border); border-radius:9px; padding:10px 14px; margin-bottom:11px;}
   .email-body{font-size:13.2px; line-height:1.8; color:var(--text-dim); white-space:pre-line;}
   .email-card[dir="rtl"] .email-subject, .email-card[dir="rtl"] .email-body{text-align:right;}
+  .email-actions{display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;}
+  .copy-btn.primary{background:var(--maroon); border-color:var(--maroon); color:#fff;}
+  .copy-btn.primary:hover{background:var(--maroon-dk); border-color:var(--maroon-dk); color:#fff;}
+  .copy-btn.primary.copied{background:var(--good); border-color:var(--good); color:#fff;}
+  .email-fields{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px 14px; background:var(--bg-2); border:1px solid var(--panel-border); border-radius:12px; padding:14px 16px; margin:0 0 12px;}
+  .email-fields-title{grid-column:1/-1; display:flex; justify-content:space-between; align-items:center; font-size:12.5px; font-weight:700; color:var(--text);}
+  .email-fields-title button{background:none; border:none; color:var(--text-faint); font-size:11.5px; padding:2px 4px;}
+  .email-fields-title button:hover{color:var(--gold);}
+  .email-field{display:flex; flex-direction:column; gap:4px; min-width:0;}
+  .email-field label{font-size:11.5px; font-weight:600; color:var(--text-dim);}
+  .email-field input{font:inherit; font-size:13px; padding:8px 10px; border-radius:8px; border:1px solid var(--panel-border-2); background:var(--panel); color:var(--text); min-width:0;}
+  .email-field input:focus{outline:2px solid var(--gold-dim); outline-offset:0; border-color:var(--gold);}
+  .email-preview table{width:auto !important; box-shadow:none !important; border-radius:0 !important;}
+  .email-preview tr:hover td{filter:none !important;}
+  .email-preview-label{font-size:11.5px; font-weight:600; color:var(--text-faint); margin:2px 0 6px;}
+  .email-preview{background:#ffffff; color:#1f1f1f; border:1px solid var(--panel-border); border-radius:10px; padding:16px 18px; overflow-x:auto;}
+  .email-warn{display:none; margin-top:10px; font-size:12px; color:var(--warn); background:color-mix(in srgb, var(--warn) 10%, transparent); border:1px solid color-mix(in srgb, var(--warn) 30%, transparent); border-radius:8px; padding:8px 12px;}
+  .email-warn.show{display:block;}
 
   /* steps */
   .steps{display:flex; flex-direction:column;}
@@ -1615,11 +1633,13 @@ const DATA = {
               "table": {
                 "head": [
                   "Policy Type",
-                  "QID Number / Contact Number"
+                  "QID Number",
+                  "Contact Number"
                 ],
                 "row": [
                   "Outbound Travel Policy",
-                  "[QID Number / Contact Number]"
+                  "[QID Number]",
+                  "[Contact Number]"
                 ]
               },
               "closing": "Appreciate your prompt support in resolving this so we can send the policy to the customer as soon as possible.\n\nBest regards,\n[Your Name]"
@@ -4677,6 +4697,7 @@ function sgCalc(){
 // VISITOR CALCULATOR · AGE CHECKER · WHAT'S NEW
 // ============================================================
 const SG_NEWS = [
+ {date:'02/12/2026', title:'Email templates: fill in and copy straight into Outlook', desc:'The escalation emails now have boxes for the case details and a live preview. Copy email pastes into Outlook with a proper table; any field you leave empty shows in yellow. Copy subject fills the subject line for you.', sec:'templates', tab:'email_templates'},
  {date:'23/11/2026', title:'Affinity clean-up', desc:'Removed the NCB and Deductible columns. Removed New Car Campaign. Merged UDST with College of North Atlantic Qatar and Ministry of Labour with Ministry of Administrative Development & Social Affairs (old names kept in Remarks).', sec:'affinity', tab:'companies'},
  {date:'23/11/2026', title:'Affinity Travel discount set to 25%', desc:'Travel is now 25% for all Affinity entities (Qatar Airways and Qatar Development Bank were 30%). Home and PAB are unchanged.', sec:'affinity', tab:'companies'},
  {date:'23/11/2026', title:'Motor rate removed from Affinity', desc:'The Rate column is removed from all Affinity tables (Companies, QP, Government, QFC) and from the QF shared structure. Travel, Home and PAB stay.', sec:'affinity', tab:'companies'},
@@ -5070,31 +5091,25 @@ function renderBlock(b, idx){
     if(b.lead) html += '<p class="block-lead">'+esc(b.lead)+'</p>';
     b.items.forEach((it,ti)=>{
       const uid = 'eml-'+idx+'-'+ti;
-      const copyParts = [];
-      if(it.subject) copyParts.push('Subject: '+it.subject);
-      copyParts.push(it.body);
-      if(it.table){
-        copyParts.push(it.table.head.join(' | '));
-        copyParts.push(it.table.row.join(' | '));
-      }
-      if(it.closing) copyParts.push(it.closing);
-      const fullText = copyParts.join('\n\n');
-
-      html += '<div class="email-card"'+(it.dir==='rtl'?' dir="rtl"':'')+'>';
-      html += '<div class="email-card-head"><h4>'+esc(it.label)+'</h4>'+
-        '<button class="copy-btn" data-target="'+uid+'" onclick="copyTpl(this)">'+svgIcon('clipboard')+' Copy</button></div>';
-      if(it.subject) html += '<div class="email-subject"><b>Subject:</b> '+esc(it.subject)+'</div>';
+      window.EMAIL_TPLS[uid] = it;
+      const tokens = emailTokens(it);
+      html += '<div class="email-card" id="'+uid+'"'+(it.dir==='rtl'?' dir="rtl"':'')+'>';
+      html += '<div class="email-card-head"><h4>'+esc(it.label)+'</h4><div class="email-actions">'+
+        (it.subject ? '<button class="copy-btn" onclick="copyEmailSubject(\''+uid+'\',this)">'+svgIcon('clipboard')+' Copy subject</button>' : '')+
+        '<button class="copy-btn primary" onclick="copyEmail(\''+uid+'\',this)">'+svgIcon('clipboard')+' Copy email</button></div></div>';
+      if(it.subject) html += '<div class="email-subject"><b>Subject:</b> <span data-eml-subject>'+esc(it.subject)+'</span></div>';
       if(it.attachNote) html += '<div class="note" style="margin:10px 0;">'+svgIcon('info')+'<div><b>Attachments required:</b> '+esc(it.attachNote)+'</div></div>';
-      html += '<div class="email-body">'+esc(it.body)+'</div>';
-      if(it.table){
-        html += '<div class="tbl-wrap" style="margin-top:10px;"><table><thead><tr>';
-        it.table.head.forEach(h=> html += '<th>'+esc(h)+'</th>');
-        html += '</tr></thead><tbody><tr>';
-        it.table.row.forEach(c=> html += '<td>'+esc(c)+'</td>');
-        html += '</tr></tbody></table></div>';
+      if(tokens.length){
+        html += '<div class="email-fields"><div class="email-fields-title"><span>Fill in the case details</span><button type="button" onclick="clearEmailFields(\''+uid+'\')">Clear</button></div>';
+        tokens.forEach((tk,k)=>{
+          const fid = uid+'-f'+k;
+          html += '<div class="email-field"><label for="'+fid+'">'+esc(tk)+'</label><input id="'+fid+'" data-token="'+esc(tk)+'" autocomplete="off" placeholder="'+esc(tk)+'" oninput="updateEmailPreview(\''+uid+'\')"></div>';
+        });
+        html += '</div>';
       }
-      if(it.closing) html += '<div class="email-body" style="margin-top:10px;">'+esc(it.closing)+'</div>';
-      html += '<div style="display:none;" id="'+uid+'">'+esc(fullText)+'</div>';
+      html += '<div class="email-preview-label">Preview: this is exactly what will paste into Outlook</div>';
+      html += '<div class="email-preview" data-eml-preview>'+buildEmailHTML(it,{})+'</div>';
+      html += '<div class="email-warn" data-eml-warn></div>';
       html += '</div>';
     });
   }
@@ -5245,6 +5260,114 @@ function filterGlossary(input){
   });
 }
 window.filterGlossary = filterGlossary;
+
+// ---------- Email templates: fill-in, preview and rich copy for Outlook ----------
+window.EMAIL_TPLS = window.EMAIL_TPLS || {};
+function emailTokens(it){
+  const src = [it.body||'', (it.table?it.table.row.join(' '):''), it.closing||'', it.subject||''].join(' ');
+  const out = []; const re = /\[([^\]]+)\]/g; let m;
+  while((m = re.exec(src))){ if(out.indexOf(m[1]) < 0) out.push(m[1]); }
+  return out;
+}
+function emailVals(uid){
+  const v = {}; const card = document.getElementById(uid); if(!card) return v;
+  card.querySelectorAll('input[data-token]').forEach(i=>{ const t=i.value.trim(); if(t) v[i.getAttribute('data-token')] = t; });
+  return v;
+}
+function fillPlain(str, vals){ return String(str||'').replace(/\[([^\]]+)\]/g, (m,k)=> vals[k] ? vals[k] : m); }
+function fillHTML(str, vals){
+  return esc(str||'').replace(/\[([^\]]+)\]/g, (m,k)=> vals[k] ? esc(vals[k]) : '<span style="background:#fff2a8;">'+m+'</span>');
+}
+function paraHTML(str, vals, rtl){
+  const al = rtl ? 'text-align:right;' : '';
+  return String(str||'').split(/\n{2,}/).map(p=>p.replace(/^\n+|\n+$/g,'')).filter(p=>p.length)
+    .map(p=>'<p style="margin:0 0 12px 0;'+al+'">'+fillHTML(p, vals).replace(/\n/g,'<br>')+'</p>').join('');
+}
+function buildEmailHTML(it, vals){
+  const rtl = it.dir === 'rtl';
+  const font = rtl ? "Arial, 'Segoe UI', Tahoma, sans-serif" : "Calibri, Arial, Helvetica, sans-serif";
+  let h = '<div dir="'+(rtl?'rtl':'ltr')+'" style="font-family:'+font+'; font-size:11pt; line-height:1.45; color:#1f1f1f;">';
+  h += paraHTML(it.body, vals, rtl);
+  if(it.table){
+    const bd = 'border:1px solid #bfbfbf;';
+    h += '<table cellpadding="0" cellspacing="0" border="1" style="width:auto; border-collapse:collapse; '+bd+' font-family:'+font+'; font-size:11pt; color:#1f1f1f; margin:2px 0 14px 0;">';
+    it.table.head.forEach((hd,i)=>{
+      h += '<tr><td style="'+bd+' background:#f2f2f2; color:#1f1f1f; padding:7px 14px; font-weight:bold; white-space:nowrap; vertical-align:top;">'+esc(hd)+'</td>'+
+           '<td style="'+bd+' background:#ffffff; color:#1f1f1f; padding:7px 14px; min-width:240px; vertical-align:top;">'+fillHTML(it.table.row[i]||'', vals)+'</td></tr>';
+    });
+    h += '</table>';
+  }
+  if(it.attachNote) h += '<p style="margin:0 0 12px 0;"><b>Attached:</b> '+esc(it.attachNote.replace(/^A /,'a ').replace(/\.$/,''))+'.</p>';
+  h += paraHTML(it.closing, vals, rtl);
+  h += '</div>';
+  return h;
+}
+function buildEmailText(it, vals){
+  const parts = [fillPlain(it.body, vals)];
+  if(it.table) parts.push(it.table.head.map((hd,i)=> hd+': '+fillPlain(it.table.row[i]||'', vals)).join('\n'));
+  if(it.attachNote) parts.push('Attached: '+it.attachNote.replace(/^A /,'a '));
+  if(it.closing) parts.push(fillPlain(it.closing, vals));
+  return parts.join('\n\n');
+}
+function updateEmailPreview(uid){
+  const it = window.EMAIL_TPLS[uid]; const card = document.getElementById(uid); if(!it || !card) return;
+  const vals = emailVals(uid);
+  card.querySelector('[data-eml-preview]').innerHTML = buildEmailHTML(it, vals);
+  const sub = card.querySelector('[data-eml-subject]'); if(sub) sub.textContent = fillPlain(it.subject, vals);
+  const w = card.querySelector('[data-eml-warn]'); if(w) w.classList.remove('show');
+}
+function clearEmailFields(uid){
+  const card = document.getElementById(uid); if(!card) return;
+  card.querySelectorAll('input[data-token]').forEach(i=> i.value='');
+  updateEmailPreview(uid);
+}
+function flashCopied(btn, label){
+  const original = btn.innerHTML;
+  btn.classList.add('copied'); btn.innerHTML = svgIcon('checkCircle') + ' ' + (label||'Copied');
+  setTimeout(()=>{ btn.classList.remove('copied'); btn.innerHTML = original; }, 1600);
+}
+function richCopy(html, text){
+  const legacy = () => {
+    const box = document.createElement('div');
+    box.contentEditable = 'true'; box.innerHTML = html;
+    box.style.cssText = 'position:fixed; left:-9999px; top:0; background:#fff; color:#000;';
+    document.body.appendChild(box);
+    const r = document.createRange(); r.selectNodeContents(box);
+    const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    let ok = false; try{ ok = document.execCommand('copy'); }catch(e){}
+    sel.removeAllRanges(); document.body.removeChild(box);
+    if(!ok) fallbackCopy(text);
+  };
+  try{
+    if(navigator.clipboard && window.ClipboardItem){
+      const item = new ClipboardItem({'text/html': new Blob([html], {type:'text/html'}), 'text/plain': new Blob([text], {type:'text/plain'})});
+      return navigator.clipboard.write([item]).catch(legacy);
+    }
+  }catch(e){}
+  legacy(); return Promise.resolve();
+}
+function copyEmail(uid, btn){
+  const it = window.EMAIL_TPLS[uid]; if(!it) return;
+  const vals = emailVals(uid);
+  const html = '<!--StartFragment-->'+buildEmailHTML(it, vals)+'<!--EndFragment-->';
+  richCopy(html, buildEmailText(it, vals)).then(()=>{
+    flashCopied(btn);
+    const missing = emailTokens(it).filter(t=> !vals[t]);
+    const w = document.getElementById(uid).querySelector('[data-eml-warn]');
+    if(w){
+      if(missing.length && Object.keys(vals).length){ w.textContent = 'Copied, but still empty: ' + missing.join(', ') + ' (highlighted yellow in the email).'; w.classList.add('show'); }
+      else w.classList.remove('show');
+    }
+  });
+}
+function copyEmailSubject(uid, btn){
+  const it = window.EMAIL_TPLS[uid]; if(!it || !it.subject) return;
+  const t = fillPlain(it.subject, emailVals(uid));
+  const done = () => flashCopied(btn);
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done).catch(()=>{ fallbackCopy(t); done(); });
+  else { fallbackCopy(t); done(); }
+}
+window.copyEmail = copyEmail; window.copyEmailSubject = copyEmailSubject; window.updateEmailPreview = updateEmailPreview; window.clearEmailFields = clearEmailFields;
 
 function copyTpl(btn){
   const id = btn.getAttribute('data-target');
