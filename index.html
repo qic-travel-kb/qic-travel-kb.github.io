@@ -2515,8 +2515,8 @@ const DATA = {
               "d": "Standard: aim to resolve inquiries during first contact. Give a specific follow-up timeframe — \"I will call you back in 30 or 60 mins from now.\" Criteria: if a customer calls back the same day, both calls are monitored; if the first call was ineffective, FCR fails. Objective: minimize repeat calls and increase efficiency."
             },
             {
-              "h": "12. Survey Invitation",
-              "d": "Standard: the survey link and template (AR/EN) MUST be sent to all customers in all chats immediately after the closing message. Objective: gather data for performance development."
+              "h": "12. Closing & Survey",
+              "d": "Standard: the Closing & Survey template (AR/EN) MUST be sent to all customers in all chats before closing the chat. It tells the customer about the short WhatsApp survey that the Creatio feedback bot sends after the chat is closed. The old survey link is no longer sent. Objective: gather data for performance development."
             }
           ]
         }
@@ -2544,7 +2544,7 @@ const DATA = {
             {
               "icon": "xCircle",
               "title": "Critical to Business (CTB)",
-              "text": "Offering unauthorized discounts/promotions · Failing to ask if there are other inquiries before closing · Failing to prioritize Customer Service for purchases · Failing FCR criteria / unnecessary call prolongation · Failing to verify identity for sensitive insurance data · Failing to send the survey link after chat."
+              "text": "Offering unauthorized discounts/promotions · Failing to ask if there are other inquiries before closing · Failing to prioritize Customer Service for purchases · Failing FCR criteria / unnecessary call prolongation · Failing to verify identity for sensitive insurance data · Failing to send the Closing & Survey template before closing the chat."
             }
           ],
           "note": {
@@ -4692,7 +4692,7 @@ function sgCalc(){
 // VISITOR CALCULATOR · AGE CHECKER · WHAT'S NEW
 // ============================================================
 const SG_NEWS = [
- {date:'24/12/2026', title:'New closing: Closing & Survey', desc:'The survey link is no longer sent. A feedback bot on Creatio now sends the customer a short WhatsApp survey after the chat is closed. Before closing, send the new Closing & Survey template, which tells the customer about the survey and ends the chat. The old Survey Invitation template has been removed.', sec:'templates', tab:'greetings'},
+ {date:'24/12/2026', title:'New closing: Closing & Survey', desc:'The survey link is no longer sent. A feedback bot on Creatio now sends the customer a short WhatsApp survey after the chat is closed. Before closing, send the new Closing & Survey template, which tells the customer about the survey and ends the chat. The old Survey Invitation template has been removed. In QA, sending Closing & Survey now counts instead of the old survey message.', sec:'templates', tab:'greetings'},
  {date:'06/12/2026', title:'Ezdan Al Wakra branch hours changed', desc:'Ezdan Mall (Al Wakra) is now open 11:00 am – 7:00 pm, Sunday to Thursday and Saturday, the same as Lulu Al Messila. All other branches keep their usual hours.', sec:'digital', tab:'hours'},
  {date:'02/12/2026', title:'Email templates: fill in and copy straight into Outlook', desc:'The escalation emails now have boxes for the case details and a live preview. Copy email pastes into Outlook with a proper table; any field you leave empty shows in yellow. Copy subject fills the subject line for you.', sec:'templates', tab:'email_templates'},
  {date:'23/11/2026', title:'Affinity clean-up', desc:'Removed the NCB and Deductible columns. Removed New Car Campaign. Merged UDST with College of North Atlantic Qatar and Ministry of Labour with Ministry of Administrative Development & Social Affairs (old names kept in Remarks).', sec:'affinity', tab:'companies'},
