@@ -1672,14 +1672,9 @@ const DATA = {
               "en": "As I haven’t received a reply, I will close this chat for now. You can message us at any time and we will continue from where we stopped."
             },
             {
-              "label": "Closing",
-              "ar": "شكرا لتواصلكم مع خدمة عملاء قطر للتأمين QIC ونتمني لكم يوما سعيدا",
-              "en": "Thank you for contacting Qatar Insurance Company (QIC) Customer Service. We wish you a wonderful day."
-            },
-            {
-              "label": "Survey Invitation",
-              "ar": "عميلنا العزيز،\nنحن نقدر وقتك واهتمامك! يسعدنا الآن تقييم تجربتك مع خدمة عملاء تأمينات السفر الخاصة بنا من خلال الرابط التالي:\nhttps://tinyurl.com/qic-travel-ar\n\nملاحظاتك هي الركيزة التي نعتمد عليها لتحسين خدماتنا لتلبية توقعاتك بشكل أفضل. شكراً لك على تعاونك معنا.",
-              "en": "Dear Valued Customer,\nWe appreciate your time and interest! We would be grateful if you could rate your experience with our Travel Insurance Customer Service via the following link:\n🔗 For English Rating: https://tinyurl.com/qic-travel-en\n\nYour feedback helps us improve our services to better meet your expectations. Thank you for your cooperation."
+              "label": "Closing & Survey",
+              "ar": "عميلنا العزيز، سيصلك اليوم استبيان قصير عبر واتساب حول تجربة تواصلك معنا. رأيك يهمنا، ونقدّر مشاركتك.\n\nشكرا لتواصلكم مع خدمة عملاء قطر للتأمين QIC ونتمنى لكم يوما سعيدا",
+              "en": "Dear valued customer, you’ll receive a short WhatsApp survey today about your interaction with us. Your opinion matters to us, and we’d appreciate your feedback.\n\nThank you for contacting Qatar Insurance Company (QIC) Customer Service. We wish you a wonderful day."
             }
           ]
         }
@@ -4697,6 +4692,7 @@ function sgCalc(){
 // VISITOR CALCULATOR · AGE CHECKER · WHAT'S NEW
 // ============================================================
 const SG_NEWS = [
+ {date:'24/12/2026', title:'New closing: Closing & Survey', desc:'The survey link is no longer sent. A feedback bot on Creatio now sends the customer a short WhatsApp survey after the chat is closed. Before closing, send the new Closing & Survey template, which tells the customer about the survey and ends the chat. The old Survey Invitation template has been removed.', sec:'templates', tab:'greetings'},
  {date:'06/12/2026', title:'Ezdan Al Wakra branch hours changed', desc:'Ezdan Mall (Al Wakra) is now open 11:00 am – 7:00 pm, Sunday to Thursday and Saturday, the same as Lulu Al Messila. All other branches keep their usual hours.', sec:'digital', tab:'hours'},
  {date:'02/12/2026', title:'Email templates: fill in and copy straight into Outlook', desc:'The escalation emails now have boxes for the case details and a live preview. Copy email pastes into Outlook with a proper table; any field you leave empty shows in yellow. Copy subject fills the subject line for you.', sec:'templates', tab:'email_templates'},
  {date:'23/11/2026', title:'Affinity clean-up', desc:'Removed the NCB and Deductible columns. Removed New Car Campaign. Merged UDST with College of North Atlantic Qatar and Ministry of Labour with Ministry of Administrative Development & Social Affairs (old names kept in Remarks).', sec:'affinity', tab:'companies'},
