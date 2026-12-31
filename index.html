@@ -847,6 +847,21 @@
     box-shadow:0 18px 50px rgba(30,16,80,.35); border:1px solid rgba(255,255,255,.08); min-height:520px;}
   #nyg:fullscreen{background:#120c2e; padding:2vh 2vw; overflow:auto;}
   #nyg:fullscreen .nyg-stage{min-height:96vh; font-size:1.35em;}
+  .nyg-sub{text-align:center; opacity:.75; font-size:.85em; margin-top:6px;}
+  .nyg-teams{display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; max-width:900px; margin:12px auto;}
+  .nyg-team{background:rgba(255,255,255,.07); border:1px solid rgba(245,196,81,.35); border-radius:14px; padding:10px;}
+  .nyg-team .nyg-in{font-weight:800; color:#f5c451; margin-bottom:8px;}
+  .nyg-mem{display:flex; flex-wrap:wrap; gap:6px; justify-content:center; min-height:30px;}
+  .nyg-mem span{background:rgba(255,255,255,.14); border-radius:999px; padding:4px 10px; font-size:.9em; font-weight:600;}
+  .nyg-mem i{opacity:.5; font-size:.85em;}
+  .nyg-teams.rolling .nyg-mem span{background:rgba(245,196,81,.3);}
+  .nyg-warn{grid-column:1/-1; text-align:center; color:#ffb4bd; font-weight:700;}
+  .nyg-p span small, .nyg-rk b small{display:block; font-size:.72em; font-weight:500; opacity:.75;}
+  .nyg-p b.chk{min-width:22px; background:transparent; color:#fff;}
+  .nyg-p.on b.chk{background:#fff; color:#1f9d63;}
+  .nyg-end .nyg-rk{opacity:0; transform:translateY(14px); animation:nygIn .6s forwards;}
+  .nyg-end .nyg-win{opacity:0; animation:nygIn .8s forwards;}
+  @keyframes nygIn{to{opacity:1; transform:none;}}
   .nyg-hero{text-align:center; margin:4px 0 18px;}
   .nyg-k{color:#f5c451; letter-spacing:.18em; font-weight:700; font-size:.8em;}
   .nyg-hero h2{font-size:2.3em; margin:.15em 0; background:linear-gradient(90deg,#fff,#f5c451); -webkit-background-clip:text; background-clip:text; color:transparent;}
@@ -6300,6 +6315,38 @@ document.addEventListener('DOMContentLoaded', ()=>{
   function load(){ try{ return JSON.parse(localStorage.getItem(SKEY)); }catch(e){ return null; } }
   function save(){ try{ localStorage.setItem(SKEY, JSON.stringify(S)); }catch(e){} }
   function e(t){ return String(t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  if(!S.people) S.people = [];
+  if(!S.groups) S.groups = [];
+  function members(i){ return (S.mode==='team' && S.groups[i] && S.groups[i].length) ? S.groups[i].join('، ') : ''; }
+  function teamsHTML(G){
+    var h = '';
+    for(var t=0;t<S.count;t++){
+      var m = (G && G[t]) || [];
+      h += '<div class="nyg-team"><input class="nyg-in" data-i="'+t+'" value="'+e(S.names[t]||'')+'" placeholder="فريق '+(t+1)+'"><div class="nyg-mem">'+
+        (m.length ? m.map(function(x){ return '<span>'+e(x)+'</span>'; }).join('') : '<i>لسه متقسموش</i>')+'</div></div>';
+    }
+    return h;
+  }
+  function shuffled(){
+    var a = S.people.map(function(x){ return (x||'').trim(); }).filter(Boolean);
+    for(var i=a.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+    var G = []; for(var k=0;k<S.count;k++) G.push([]);
+    var off = Math.floor(Math.random()*S.count);
+    a.forEach(function(x,i){ G[(i+off)%S.count].push(x); });
+    return G;
+  }
+  var rolling = null;
+  function doShuffle(){
+    var box = document.getElementById('nygTeams'); if(!box) return;
+    if(!S.people.some(function(x){ return (x||'').trim(); })){ box.innerHTML = '<div class="nyg-warn">اكتب أسامي اللاعيبة الأول</div>'+teamsHTML(S.groups); return; }
+    if(rolling) clearInterval(rolling);
+    var n = 0; box.classList.add('rolling');
+    rolling = setInterval(function(){
+      n++; var b = document.getElementById('nygTeams'); if(!b){ clearInterval(rolling); rolling = null; return; }
+      if(n < 12){ b.innerHTML = teamsHTML(shuffled()); }
+      else { clearInterval(rolling); rolling = null; S.groups = shuffled(); save(); b.classList.remove('rolling'); b.innerHTML = teamsHTML(S.groups); }
+    }, 90);
+  }
   function defName(i){ return (S.mode==='team' ? 'فريق ' : 'لاعب ') + (i+1); }
   function names(){ var a=[]; for(var i=0;i<S.count;i++) a.push((S.names[i]||'').trim() || defName(i)); return a; }
 
@@ -6333,11 +6380,21 @@ document.addEventListener('DOMContentLoaded', ()=>{
     h += '<div class="nyg-row"><span class="nyg-lb">طريقة اللعب</span>'+
       '<button class="nyg-chip'+(S.mode==='team'?' on':'')+'" data-act="mode" data-v="team">👥 فرق</button>'+
       '<button class="nyg-chip'+(S.mode==='solo'?' on':'')+'" data-act="mode" data-v="solo">🙋 فردي</button></div>';
-    h += '<div class="nyg-row"><span class="nyg-lb">العدد</span>';
-    for(var c=2;c<=8;c++) h += '<button class="nyg-chip num'+(S.count===c?' on':'')+'" data-act="count" data-v="'+c+'">'+c+'</button>';
-    h += '</div><div class="nyg-names">';
-    for(var i=0;i<S.count;i++) h += '<input class="nyg-in" data-i="'+i+'" value="'+e(S.names[i]||'')+'" placeholder="'+defName(i)+'">';
-    h += '</div><div class="nyg-row"><span class="nyg-lb">وقت السؤال</span>';
+    if(S.mode === 'team'){
+      h += '<div class="nyg-row"><span class="nyg-lb">عدد الفرق</span>';
+      for(var c=2;c<=4;c++) h += '<button class="nyg-chip num'+(S.count===c?' on':'')+'" data-act="count" data-v="'+c+'">'+c+'</button>';
+      h += '</div><div class="nyg-sub">اكتب أسامي اللي هيلعبوا، وبعدين دوس 🎲 عشان اللعبة تقسمهم على الفرق عشوائي</div><div class="nyg-names">';
+      for(var i=0;i<12;i++) h += '<input class="nyg-in nyg-pp" data-i="'+i+'" value="'+e(S.people[i]||'')+'" placeholder="لاعب '+(i+1)+'">';
+      h += '</div><div class="nyg-actions"><button class="nyg-btn gold" data-act="shuffle">🎲 قسّم الفرق عشوائي</button></div>';
+      h += '<div class="nyg-teams" id="nygTeams">'+teamsHTML(S.groups)+'</div>';
+    } else {
+      h += '<div class="nyg-row"><span class="nyg-lb">العدد</span>';
+      for(var c=2;c<=8;c++) h += '<button class="nyg-chip num'+(S.count===c?' on':'')+'" data-act="count" data-v="'+c+'">'+c+'</button>';
+      h += '</div><div class="nyg-names">';
+      for(var i=0;i<S.count;i++) h += '<input class="nyg-in" data-i="'+i+'" value="'+e(S.names[i]||'')+'" placeholder="'+defName(i)+'">';
+      h += '</div>';
+    }
+    h += '<div><div class="nyg-row"><span class="nyg-lb">وقت السؤال</span>';
     [15,20,30,0].forEach(function(t){ h += '<button class="nyg-chip'+(S.timer===t?' on':'')+'" data-act="timer" data-v="'+t+'">'+(t? t+' ث' : 'من غير وقت')+'</button>'; });
     h += '</div><div class="nyg-rounds">';
     R.forEach(function(x,ri){ var n = Q.filter(function(q){return q.r===ri;}).length, off = S.off.indexOf(ri) > -1; h += '<button class="nyg-rd'+(off?' off':'')+'" data-act="rd" data-v="'+ri+'"><b>'+x.t+'</b><span>'+(off?'متشالة · دوس ترجّعها':n+' أسئلة · دوس تشيلها')+'</span></button>'; });
@@ -6380,10 +6437,10 @@ document.addEventListener('DOMContentLoaded', ()=>{
     h += S.shown ? '<button class="nyg-btn" data-act="next">'+(S.i===N()-1?'النتيجة النهائية 🏆':'التالي ←')+'</button>'
                  : '<button class="nyg-btn gold" data-act="show">اظهر الإجابة</button>';
     h += '</div>';
-    h += '<div class="nyg-score"><span class="nyg-lb">'+(S.shown?'مين جاوب صح؟ دوس على اسمه':'النقط')+'</span><div class="nyg-pl">';
+    h += '<div class="nyg-score"><span class="nyg-lb">'+(S.shown?'مين جاوب صح؟ دوس على اسمه':'النقط سرية لحد آخر اللعبة 🤫')+'</span><div class="nyg-pl">';
     nm.forEach(function(n,pi){
       var on = got.indexOf(pi) > -1;
-      h += '<button class="nyg-p'+(on?' on':'')+'" data-act="pt" data-v="'+pi+'"'+(S.shown?'':' disabled')+'><span>'+e(n)+'</span><b>'+(S.scores[pi]||0)+'</b></button>';
+      h += '<button class="nyg-p'+(on?' on':'')+'" data-act="pt" data-v="'+pi+'"'+(S.shown?'':' disabled')+'><span>'+e(n)+(members(pi)?'<small>'+e(members(pi))+'</small>':'')+'</span><b class="chk">'+(on?'✓':'')+'</b></button>';
     });
     h += '</div></div>';
     h += '<div class="nyg-keys">Space: الإجابة · Enter: التالي · 1–8: نقطة للاعب</div>';
@@ -6391,12 +6448,12 @@ document.addEventListener('DOMContentLoaded', ()=>{
   }
 
   function endHTML(){
-    var nm = names(), rank = nm.map(function(n,i){ return {n:n, s:S.scores[i]||0}; }).sort(function(a,b){ return b.s-a.s; });
+    var nm = names(), rank = nm.map(function(n,i){ return {n:n, s:S.scores[i]||0, m:members(i)}; }).sort(function(a,b){ return b.s-a.s; });
     var top = rank[0].s, winners = rank.filter(function(x){ return x.s===top; }).map(function(x){ return x.n; });
     var h = '<div class="nyg-stage nyg-end"><canvas class="nyg-conf" id="nygConf"></canvas>';
-    h += '<div class="nyg-hero"><div class="nyg-k">🏆 الفايز 🏆</div><h2>'+e(winners.join(' و '))+'</h2><p>'+top+' نقطة من '+N()+' · Happy New Year 2027 🎉</p></div>';
+    h += '<div class="nyg-hero nyg-win" style="animation-delay:'+(rank.length*0.9)+'s"><div class="nyg-k">🏆 الفايز 🏆</div><h2>'+e(winners.join(' و '))+'</h2><p>'+top+' نقطة من '+N()+' · Happy New Year 2027 🎉</p></div>';
     h += '<div class="nyg-rank">';
-    rank.forEach(function(x,i){ h += '<div class="nyg-rk'+(x.s===top?' gold':'')+'"><span>'+(i+1)+'</span><b>'+e(x.n)+'</b><i>'+x.s+'</i></div>'; });
+    rank.forEach(function(x,i){ h += '<div class="nyg-rk'+(x.s===top?' gold':'')+'" style="animation-delay:'+((rank.length-1-i)*0.9)+'s"><span>'+(i+1)+'</span><b>'+e(x.n)+(x.m?'<small>'+e(x.m)+'</small>':'')+'</b><i>'+x.s+'</i></div>'; });
     h += '</div><div class="nyg-actions"><button class="nyg-btn ghost" data-act="back">رجوع لآخر سؤال</button><button class="nyg-btn" data-act="reset">لعبة جديدة</button></div>';
     return h + '</div>';
   }
@@ -6417,8 +6474,9 @@ document.addEventListener('DOMContentLoaded', ()=>{
     if(document.fullscreenElement) document.exitFullscreen(); else if(r.requestFullscreen) r.requestFullscreen();
   }
   function act(a, v){
-    if(a==='mode'){ S.mode = v; }
-    else if(a==='count'){ S.count = +v; }
+    if(a==='mode'){ S.mode = v; if(v==='team' && S.count > 4) S.count = 4; }
+    else if(a==='count'){ S.count = +v; if(S.mode==='team') S.groups = []; }
+    else if(a==='shuffle'){ doShuffle(); return; }
     else if(a==='timer'){ S.timer = +v; }
     else if(a==='rd'){ var ri = +v, k0 = S.off.indexOf(ri); if(k0 > -1) S.off.splice(k0,1); else if(S.off.length < R.length-1) S.off.push(ri); }
     else if(a==='start'){ S.seq = allSeq(); S.scores = []; for(var i=0;i<S.count;i++) S.scores.push(0); S.got = {}; S.i = 0; S.shown = false; S.phase = 'play'; }
@@ -6443,7 +6501,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
   document.addEventListener('input', function(ev){
     var t = ev.target; if(!t.classList || !t.classList.contains('nyg-in')) return;
-    S.names[+t.getAttribute('data-i')] = t.value; save();
+    if(t.classList.contains('nyg-pp')) S.people[+t.getAttribute('data-i')] = t.value; else S.names[+t.getAttribute('data-i')] = t.value;
+    save();
   });
   document.addEventListener('keydown', function(ev){
     var r = root(); if(!r || S.phase !== 'play') return;
