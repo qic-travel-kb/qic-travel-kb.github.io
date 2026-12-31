@@ -862,6 +862,16 @@
   .nyg-end .nyg-rk{opacity:0; transform:translateY(14px); animation:nygIn .6s forwards;}
   .nyg-end .nyg-win{opacity:0; animation:nygIn .8s forwards;}
   @keyframes nygIn{to{opacity:1; transform:none;}}
+  .nyg-ph{max-width:900px; margin:14px auto; background:rgba(255,255,255,.05); border:1px dashed rgba(245,196,81,.45); border-radius:16px; padding:12px;}
+  .nyg-ph-h{text-align:center;} .nyg-ph-h b{display:block;} .nyg-ph-h span{opacity:.65; font-size:.8em;}
+  .nyg-ph label.nyg-btn{display:inline-flex; align-items:center;}
+  .nyg-ph-list{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin-top:12px;}
+  .nyg-ph-it{background:rgba(255,255,255,.07); border-radius:12px; padding:8px; display:flex; flex-direction:column; gap:6px;}
+  .nyg-ph-it img{width:100%; height:120px; object-fit:cover; border-radius:8px;}
+  .nyg-ph-it .nyg-in{padding:6px 8px; font-size:.85em;}
+  .nyg-ph-ctl{display:flex; gap:4px; justify-content:center;} .nyg-ph-ctl .nyg-chip{padding:4px 9px; font-size:.75em;}
+  .nyg-photo img{max-width:min(520px,90%); max-height:46vh; border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,.4); border:3px solid rgba(255,255,255,.25);}
+  #nyg:fullscreen .nyg-photo img{max-height:52vh;}
   .nyg-hero{text-align:center; margin:4px 0 18px;}
   .nyg-k{color:#f5c451; letter-spacing:.18em; font-weight:700; font-size:.8em;}
   .nyg-hero h2{font-size:2.3em; margin:.15em 0; background:linear-gradient(90deg,#fff,#f5c451); -webkit-background-clip:text; background-clip:text; color:transparent;}
@@ -6199,7 +6209,9 @@ document.addEventListener('DOMContentLoaded', ()=>{
     {t:'📖 كتب وروايات', d:'مين كاتب الكتاب ده؟'},
     {t:'🧩 فوازير', d:'فكّر كويس قبل ما تجاوب'},
     {t:'🚩 أعلام البلاد', d:'العلم ده بتاع أنهي بلد؟'},
-    {t:'📚 من الـ Knowledge Base', d:'جولة الشغل… والصعبة'}
+    {t:'📚 من الـ Knowledge Base', d:'جولة الشغل… والصعبة'},
+    {t:'📸 مشاهير عرب', d:'مين ده؟ (صور وهما صغيرين)'},
+    {t:'📸 مشاهير أجانب', d:'مين ده؟'}
   ];
   var TF = ['صح','غلط'];
   var Q = [
@@ -6320,9 +6332,46 @@ document.addEventListener('DOMContentLoaded', ()=>{
   var LET = ['أ','ب','ج','د'];
   var S = load() || {phase:'setup', mode:'team', count:4, names:[], timer:20, i:0, scores:[], got:{}, shown:false};
   if(!S.off) S.off = [];
-  function allSeq(){ var a=[]; Q.forEach(function(q,qi){ if(S.off.indexOf(q.r) < 0) a.push(qi); }); return a; }
-  if(!S.seq || S.seq.some(function(x){ return !Q[x]; })) S.seq = allSeq();
-  function cur(){ return Q[S.seq[S.i]]; }
+  var PH = [];                                   /* photos: {g:11|12, a:name, src:dataURL} kept in this browser only */
+  var ORDER = [0,11,12,1,2,3,4,5,6,7,8,9,10];
+  function QA(){ return Q.concat(PH.map(function(p){ return {r:p.g, k:'photo', img:p.src, q:'مين ده؟', a:p.a}; })); }
+  function allSeq(){ var A = QA(), a=[]; ORDER.forEach(function(r){ if(S.off.indexOf(r) > -1) return; A.forEach(function(q,qi){ if(q.r===r) a.push(qi); }); }); return a; }
+  if(!S.seq || S.seq.some(function(x){ return !QA()[x]; })) S.seq = allSeq();
+  function cur(){ return QA()[S.seq[S.i]] || Q[0]; }
+  /* ---- photo storage (IndexedDB) ---- */
+  function idb(cb){ try{ var r = indexedDB.open('qic-nyg',1); r.onupgradeneeded = function(){ r.result.createObjectStore('ph'); }; r.onsuccess = function(){ cb(r.result); }; r.onerror = function(){ cb(null); }; }catch(e){ cb(null); } }
+  function phSave(){ idb(function(db){ if(!db) return; try{ db.transaction('ph','readwrite').objectStore('ph').put(PH,'all'); }catch(e){} }); }
+  function phLoad(){ idb(function(db){ if(!db) return; try{ var g = db.transaction('ph').objectStore('ph').get('all'); g.onsuccess = function(){ PH = g.result || []; if(S.phase==='setup') draw(); else if(S.seq.some(function(x){ return !QA()[x]; })) { S.seq = allSeq(); } if(S.phase!=='setup') draw(); }; }catch(e){} }); }
+  function shrink(file, cb){
+    var fr = new FileReader(); fr.onload = function(){ var im = new Image(); im.onload = function(){
+      var M = 900, w = im.width, h = im.height, k = Math.min(1, M/Math.max(w,h)), c = document.createElement('canvas');
+      c.width = Math.round(w*k); c.height = Math.round(h*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      cb(c.toDataURL('image/jpeg',0.85)); }; im.onerror = function(){ cb(null); }; im.src = fr.result; }; fr.readAsDataURL(file);
+  }
+  function addImages(files, g){
+    var list = Array.prototype.slice.call(files), left = list.length; if(!left) return;
+    list.forEach(function(f){ shrink(f, function(src){ if(src) PH.push({g:g, a:f.name.replace(/\.[^.]+$/,''), src:src}); if(--left === 0){ phSave(); draw(); } }); });
+  }
+  function loadPack(file){
+    var fr = new FileReader(); fr.onload = function(){ try{
+      var d = JSON.parse(fr.result), arr = (d && d.photos) || [];
+      arr.forEach(function(p){ if(p && p.src && /^data:image\//.test(p.src)) PH.push({g:(p.g==='en'||p.g===12)?12:11, a:String(p.a||''), src:p.src}); });
+      phSave(); draw(); alert('اتضاف '+arr.length+' صورة');
+    }catch(e){ alert('الملف ده مش ملف صور اللعبة'); } }; fr.readAsText(file);
+  }
+  function photosHTML(){
+    var h = '<div class="nyg-ph"><div class="nyg-ph-h"><b>📸 جولات الصور</b><span>الصور بتتحفظ على جهازك بس، ومش بتترفع على الموقع</span></div>';
+    h += '<div class="nyg-actions"><label class="nyg-btn gold">📦 حمّل ملف الصور<input type="file" accept=".json,.qicphotos,application/json" hidden data-up="pack"></label>'+
+      '<label class="nyg-btn ghost">➕ صور مشاهير عرب<input type="file" accept="image/*" multiple hidden data-up="11"></label>'+
+      '<label class="nyg-btn ghost">➕ صور مشاهير أجانب<input type="file" accept="image/*" multiple hidden data-up="12"></label></div>';
+    if(PH.length){
+      h += '<div class="nyg-ph-list">';
+      PH.forEach(function(p,i){ h += '<div class="nyg-ph-it"><img src="'+p.src+'" alt=""><input class="nyg-in nyg-pa" data-i="'+i+'" value="'+e(p.a)+'" placeholder="اسم الشخص">'+
+        '<div class="nyg-ph-ctl"><button class="nyg-chip'+(p.g===11?' on':'')+'" data-act="pg" data-v="'+i+':11">عرب</button><button class="nyg-chip'+(p.g===12?' on':'')+'" data-act="pg" data-v="'+i+':12">أجانب</button><button class="nyg-chip" data-act="pdel" data-v="'+i+'" title="امسح">✕</button></div></div>'; });
+      h += '</div><div class="nyg-actions"><button class="nyg-btn ghost" data-act="pclear">امسح كل الصور</button></div>';
+    }
+    return h + '</div>';
+  }
   function N(){ return S.seq.length; }
   function load(){ try{ return JSON.parse(localStorage.getItem(SKEY)); }catch(e){ return null; } }
   function save(){ try{ localStorage.setItem(SKEY, JSON.stringify(S)); }catch(e){} }
@@ -6406,10 +6455,11 @@ document.addEventListener('DOMContentLoaded', ()=>{
       for(var i=0;i<S.count;i++) h += '<input class="nyg-in" data-i="'+i+'" value="'+e(S.names[i]||'')+'" placeholder="'+defName(i)+'">';
       h += '</div>';
     }
-    h += '<div><div class="nyg-row"><span class="nyg-lb">وقت السؤال</span>';
+    h += photosHTML();
+    h += '<div class="nyg-row"><span class="nyg-lb">وقت السؤال</span>';
     [15,20,30,0].forEach(function(t){ h += '<button class="nyg-chip'+(S.timer===t?' on':'')+'" data-act="timer" data-v="'+t+'">'+(t? t+' ث' : 'من غير وقت')+'</button>'; });
     h += '</div><div class="nyg-rounds">';
-    R.forEach(function(x,ri){ var n = Q.filter(function(q){return q.r===ri;}).length, off = S.off.indexOf(ri) > -1; h += '<button class="nyg-rd'+(off?' off':'')+'" data-act="rd" data-v="'+ri+'"><b>'+x.t+'</b><span>'+(off?'متشالة · دوس ترجّعها':n+' أسئلة · دوس تشيلها')+'</span></button>'; });
+    ORDER.forEach(function(ri){ var x = R[ri], n = QA().filter(function(q){return q.r===ri;}).length, off = S.off.indexOf(ri) > -1; h += '<button class="nyg-rd'+(off?' off':'')+'" data-act="rd" data-v="'+ri+'"><b>'+x.t+'</b><span>'+(off?'متشالة · دوس ترجّعها':n+' أسئلة · دوس تشيلها')+'</span></button>'; });
     h += '</div><div class="nyg-actions"><button class="nyg-btn big" data-act="start">ابدأ اللعب 🎉</button>'+
       (S.scores.length && S.i>0 ? '<button class="nyg-btn ghost" data-act="resume">كمّل من السؤال '+(S.i+1)+'</button>' : '')+
       '<button class="nyg-btn ghost" data-act="fs">⛶ شاشة كاملة</button></div>';
@@ -6418,7 +6468,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
 
   function playHTML(){
     var q = cur(), rd = R[q.r], nm = names(), got = S.got[S.i] || [];
-    var first = S.i === 0 || Q[S.seq[S.i-1]].r !== q.r;
+    var first = S.i === 0 || (QA()[S.seq[S.i-1]]||{}).r !== q.r;
     var h = '<div class="nyg-stage nyg-play">';
     h += '<div class="nyg-top"><div class="nyg-round"><b>'+rd.t+'</b><span>'+rd.d+'</span></div>'+
       '<div class="nyg-count">سؤال <b>'+(S.i+1)+'</b> / '+N()+'</div>'+
@@ -6429,6 +6479,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
     h += '<div class="nyg-q">';
     if(q.big) h += '<div class="nyg-emoji">'+q.big+'</div>';
     if(q.flag) h += '<div class="nyg-flagwrap">'+FLAGS[q.flag]+'</div>';
+    if(q.img) h += '<div class="nyg-photo"><img src="'+q.img+'" alt=""></div>';
     h += '<div class="nyg-qt">'+e(q.q)+'</div>';
     if(q.k === 'mc' || q.k === 'tf'){
       var opts = q.k === 'tf' ? TF : q.o;
@@ -6440,7 +6491,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
       h += '</div>';
     }
     if(S.shown){
-      if(q.k === 'open') h += '<div class="nyg-ans">'+e(q.a)+'</div>';
+      if(q.k === 'open' || q.k === 'photo') h += '<div class="nyg-ans">'+e(q.a || '—')+'</div>';
       if(q.n) h += '<div class="nyg-note">'+e(q.n)+'</div>';
     }
     h += '</div>';
@@ -6489,6 +6540,9 @@ document.addEventListener('DOMContentLoaded', ()=>{
     if(a==='mode'){ S.mode = v; if(v==='team' && S.count > 4) S.count = 4; }
     else if(a==='count'){ S.count = +v; if(S.mode==='team') S.groups = []; }
     else if(a==='shuffle'){ doShuffle(); return; }
+    else if(a==='pg'){ var pp = String(v).split(':'); if(PH[+pp[0]]) PH[+pp[0]].g = +pp[1]; phSave(); }
+    else if(a==='pdel'){ PH.splice(+v,1); phSave(); }
+    else if(a==='pclear'){ if(!confirm('تمسح كل الصور؟')) return; PH = []; phSave(); }
     else if(a==='timer'){ S.timer = +v; }
     else if(a==='rd'){ var ri = +v, k0 = S.off.indexOf(ri); if(k0 > -1) S.off.splice(k0,1); else if(S.off.length < R.length-1) S.off.push(ri); }
     else if(a==='start'){ S.seq = allSeq(); S.scores = []; for(var i=0;i<S.count;i++) S.scores.push(0); S.got = {}; S.i = 0; S.shown = false; S.phase = 'play'; }
@@ -6513,8 +6567,15 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
   document.addEventListener('input', function(ev){
     var t = ev.target; if(!t.classList || !t.classList.contains('nyg-in')) return;
+    if(t.classList.contains('nyg-pa')){ var pi2 = +t.getAttribute('data-i'); if(PH[pi2]){ PH[pi2].a = t.value; clearTimeout(window.__nygPh); window.__nygPh = setTimeout(phSave, 400); } return; }
     if(t.classList.contains('nyg-pp')) S.people[+t.getAttribute('data-i')] = t.value; else S.names[+t.getAttribute('data-i')] = t.value;
     save();
+  });
+  document.addEventListener('change', function(ev){
+    var t = ev.target; if(!t.getAttribute || !t.getAttribute('data-up') || !t.closest('#nyg')) return;
+    var k = t.getAttribute('data-up'); if(!t.files || !t.files.length) return;
+    if(k === 'pack') loadPack(t.files[0]); else addImages(t.files, +k);
+    t.value = '';
   });
   document.addEventListener('keydown', function(ev){
     var r = root(); if(!r || S.phase !== 'play') return;
@@ -6527,8 +6588,9 @@ document.addEventListener('DOMContentLoaded', ()=>{
   var app = document.getElementById('app');
   if(app) new MutationObserver(mount).observe(app, {childList:true, subtree:true});
   mount();
+  phLoad();
   // disappears at midnight Egypt time even if the page stays open
-  setInterval(function(){ if(Date.now() >= window.NYG_END){ try{ localStorage.removeItem('qic-kb-nyg'); localStorage.removeItem(SKEY); }catch(e){} location.hash = '#/home'; location.reload(); } }, 30000);
+  setInterval(function(){ if(Date.now() >= window.NYG_END){ try{ localStorage.removeItem('qic-kb-nyg'); localStorage.removeItem(SKEY); indexedDB.deleteDatabase('qic-nyg'); }catch(e){} location.hash = '#/home'; location.reload(); } }, 30000);
 })();
 </script>
 </body>
