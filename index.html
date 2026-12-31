@@ -760,6 +760,85 @@
   html[data-theme="dark"] .sg-type.inv{color:#e06d95;}
   html[data-theme="dark"] .sg-br.warn{border-left-color:var(--warn);}
   html[data-theme="dark"] .sg-shot .zoom{color:#e8e6f7;}
+
+  /* ================= New Year 2027 theme (auto-off after 7 Jan 2027) ================= */
+  html.ny .home-head{
+    background:
+      radial-gradient(520px 240px at 82% 0%, rgba(245,196,81,.20), transparent 70%),
+      radial-gradient(600px 300px at 0% 100%, rgba(214,40,40,.18), transparent 70%),
+      linear-gradient(130deg, #170f3d 0%, #2b1668 46%, #4b1f8f 100%);
+    box-shadow:0 26px 54px rgba(43,22,104,.38);
+    padding-top:86px; padding-right:190px; min-height:250px;
+  }
+  html.ny .home-head::after{
+    right:auto; top:0; left:0; width:100%; height:100%; border-radius:0;
+    background-image:
+      radial-gradient(1.6px 1.6px at 8% 22%, #fff 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 19% 70%, #fff 50%, transparent 51%),
+      radial-gradient(1.8px 1.8px at 31% 12%, #ffe9a8 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 44% 84%, #fff 50%, transparent 51%),
+      radial-gradient(1.6px 1.6px at 57% 30%, #fff 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 66% 64%, #ffe9a8 50%, transparent 51%),
+      radial-gradient(1.8px 1.8px at 74% 16%, #fff 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 86% 78%, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 93% 44%, #ffe9a8 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 3% 88%, #fff 50%, transparent 51%);
+    animation:nyTwinkle 3.2s ease-in-out infinite alternate;
+  }
+  @keyframes nyTwinkle{from{opacity:.45}to{opacity:1}}
+  html.ny .home-head > h1, html.ny .home-head > p, html.ny .home-head > .ny-count, html.ny .home-head > .ny-kicker{position:relative; z-index:3;}
+  .ny-kicker{display:inline-block; font-size:12px; font-weight:800; letter-spacing:2.2px; text-transform:uppercase; color:#f5c451; margin-bottom:10px;}
+    html.ny .home-head p.credit{background:rgba(245,196,81,.16); border-color:rgba(245,196,81,.55);}
+  .ny-fx{position:absolute; inset:0; width:100%; height:100%; z-index:1; pointer-events:none;}
+  .ny-bells{position:absolute; right:30px; top:78px; width:132px; height:120px; z-index:2; cursor:inherit;}
+  .ny-bells .bell-l{transform-origin:52px 30px; animation:nySwingL 2.6s ease-in-out infinite;}
+  .ny-bells .bell-r{transform-origin:68px 30px; animation:nySwingR 2.6s ease-in-out infinite;}
+  .ny-bells:hover .bell-l{animation-duration:.45s;}
+  .ny-bells:hover .bell-r{animation-duration:.45s;}
+  @keyframes nySwingL{0%,100%{transform:rotate(9deg)}50%{transform:rotate(-7deg)}}
+  @keyframes nySwingR{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(7deg)}}
+  .ny-sleigh{position:absolute; top:14px; left:-240px; width:180px; height:58px; z-index:2; pointer-events:none; opacity:0;}
+  html.ny-motion .ny-sleigh{animation:nySleigh 22s linear infinite 1.5s;}
+  .ny-sleigh svg{width:100%; height:100%; animation:nyBob 1.6s ease-in-out infinite;}
+  @keyframes nySleigh{0%{left:-240px; opacity:1} 38%{left:calc(100% + 20px); opacity:1} 38.1%,100%{left:calc(100% + 20px); opacity:0}}
+  @keyframes nyBob{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+  .ny-count{margin-top:18px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; color:#f8e7b6; font-size:12.5px; font-weight:600; letter-spacing:.3px;}
+  .ny-count .ny-digits{display:flex; gap:6px;}
+  .ny-count .ny-d{min-width:46px; text-align:center; background:rgba(255,255,255,.10); border:1px solid rgba(245,196,81,.45); border-radius:10px; padding:5px 6px 4px; line-height:1.05;}
+  .ny-count .ny-d b{display:block; font-size:19px; color:#ffffff; font-variant-numeric:tabular-nums;}
+  .ny-count .ny-d small{font-size:9.5px; color:#f5c451; text-transform:uppercase; letter-spacing:.8px;}
+  .ny-count .ny-hello{font-size:17px; font-weight:800; color:#f5c451;}
+  /* string lights under the top bar */
+  .ny-garland{position:absolute; left:0; right:0; bottom:-13px; height:16px; pointer-events:none; overflow:hidden;}
+  .ny-garland svg{position:absolute; inset:0; width:100%; height:100%;}
+  .ny-bulb{position:absolute; top:3px; width:7px; height:10px; border-radius:50% 50% 50% 50% / 40% 40% 60% 60%; box-shadow:0 0 8px currentColor; background:currentColor;}
+  .ny-bulb::before{content:''; position:absolute; left:1.5px; top:-3px; width:4px; height:4px; border-radius:1px; background:#6b6b7e;}
+  html.ny-motion .ny-bulb{animation:nyBulb 1.8s ease-in-out infinite;}
+  @keyframes nyBulb{0%,100%{opacity:1; box-shadow:0 0 9px currentColor}50%{opacity:.35; box-shadow:0 0 0 transparent}}
+  /* Santa hat on the logo */
+  .brand{position:relative;}
+  .ny-hat{position:absolute; left:-9px; top:-15px; width:34px; height:30px; transform:rotate(-24deg); pointer-events:none; z-index:2; filter:drop-shadow(0 2px 3px rgba(0,0,0,.18));}
+  /* snow */
+  #nySnow{position:fixed; inset:0; width:100vw; height:100vh; pointer-events:none; z-index:70;}
+  html.ny .main-col{position:relative; z-index:2;}
+  /* festive switch */
+  .ny-toggle{font-size:17px; line-height:1;}
+  .ny-toggle.off{opacity:.55; filter:grayscale(1);}
+  /* Santa mouse pointer */
+  html.ny-motion body, html.ny-motion .brand, html.ny-motion .tile, html.ny-motion button, html.ny-motion a, html.ny-motion [onclick], html.ny-motion label, html.ny-motion summary{
+    cursor:url("data:image/png;base64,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") 4 5, auto;
+    cursor:-webkit-image-set(url("data:image/png;base64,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") 1x, url("data:image/png;base64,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") 2x) 4 5, auto;
+  }
+  html.ny-motion input[type="text"], html.ny-motion input:not([type]), html.ny-motion textarea{cursor:text;}
+  @media (max-width:900px){
+    html.ny .home-head{padding-right:22px; padding-top:104px; min-height:0;}
+    .ny-bells{right:12px; top:8px; width:84px; height:76px;}
+    .ny-sleigh{top:30px; width:150px; height:48px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    html.ny .home-head::after, .ny-bells .bell-l, .ny-bells .bell-r, .ny-sleigh svg, html.ny-motion .ny-bulb{animation:none !important;}
+    html.ny-motion .ny-sleigh{display:none;}
+  }
 </style>
 
 <body>
@@ -5738,6 +5817,256 @@ document.addEventListener('DOMContentLoaded', ()=>{
       db.ref('visits').transaction(function(v){ return (v || 0) + 1; }).then(function(){ try{ sessionStorage.setItem('qic-kb-visit','1'); }catch(e){} });
     }
   }catch(e){ var p=document.getElementById('livePill'); if(p) p.hidden = true; }
+})();
+</script>
+
+<script>
+/* ===== New Year 2027 festive theme. Shows until the end of 3 Jan 2027 (Egypt time), then switches itself off. ===== */
+(function(){
+  try{
+    var END = Date.UTC(2027,0,3,22,0,0);          // 4 Jan 2027 00:00 Egypt (UTC+2)
+    var NY  = Date.UTC(2026,11,31,22,0,0);        // 1 Jan 2027 00:00 Egypt
+    var DAY2 = Date.UTC(2027,0,1,22,0,0);         // 2 Jan 2027 00:00 Egypt
+    if(Date.now() >= END) return;
+    var root = document.documentElement;
+    var KEY = 'qic-kb-festive-off';
+    var off = false; try{ off = localStorage.getItem(KEY) === '1'; }catch(e){}
+    var reduce = false; try{ reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+    root.classList.add('ny');
+    if(!off) root.classList.add('ny-motion');
+
+    var BELLS = '<svg viewBox="0 0 132 120" aria-hidden="true">'+
+      '<defs><linearGradient id="nyGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset=".55" stop-color="#f5c451"/><stop offset="1" stop-color="#c8892a"/></linearGradient></defs>'+
+      '<path d="M18 18 C40 26 92 26 114 18" fill="none" stroke="#2f6b3a" stroke-width="5" stroke-linecap="round"/>'+
+      '<path d="M26 14 l10 -8 l4 10 l10 -6 l-2 12 z M106 14 l-10 -8 l-4 10 l-10 -6 l2 12 z" fill="#2f8f4a"/>'+
+      '<g class="bell-l"><path d="M60 30 L52 30" stroke="#d62828" stroke-width="3"/>'+
+        '<path d="M52 30 C38 32 34 48 32 66 C31 74 26 78 22 82 L80 80 C76 76 72 72 71 64 C69 46 66 32 52 30 Z" fill="url(#nyGold)" stroke="#a86b1c" stroke-width="1.5" transform="rotate(10 52 30)"/>'+
+        '<circle cx="47" cy="86" r="6" fill="#c8892a" transform="rotate(10 52 30)"/>'+
+        '<path d="M40 44 C38 52 37 60 37 68" stroke="#fff3c4" stroke-width="3" stroke-linecap="round" fill="none" opacity=".7" transform="rotate(10 52 30)"/></g>'+
+      '<g class="bell-r"><path d="M68 30 L80 30" stroke="#d62828" stroke-width="3"/>'+
+        '<path d="M80 30 C94 32 98 48 100 66 C101 74 106 78 110 82 L52 80 C56 76 60 72 61 64 C63 46 66 32 80 30 Z" fill="url(#nyGold)" stroke="#a86b1c" stroke-width="1.5" transform="rotate(-10 80 30)"/>'+
+        '<circle cx="85" cy="86" r="6" fill="#c8892a" transform="rotate(-10 80 30)"/>'+
+        '<path d="M70 44 C69 52 68 60 68 68" stroke="#fff3c4" stroke-width="3" stroke-linecap="round" fill="none" opacity=".7" transform="rotate(-10 80 30)"/></g>'+
+      '<path d="M66 22 C52 8 44 18 56 26 C60 28 64 28 66 26 C68 28 72 28 76 26 C88 18 80 8 66 22 Z" fill="#d62828" stroke="#8f1515" stroke-width="1.5"/>'+
+      '<circle cx="66" cy="25" r="5" fill="#e63946" stroke="#8f1515" stroke-width="1.5"/>'+
+      '<circle cx="60" cy="14" r="3" fill="#c1121f"/><circle cx="72" cy="14" r="3" fill="#c1121f"/>'+
+    '</svg>';
+
+    var SLEIGH = '<svg viewBox="0 0 200 64" aria-hidden="true">'+
+      '<path d="M6 40 C-2 44 -2 50 8 50" stroke="#f5c451" stroke-width="1.5" fill="none" opacity=".8" stroke-dasharray="2 4"/>'+
+      /* sleigh */
+      '<path d="M22 30 L74 30 C80 30 82 34 80 40 L76 48 L30 48 C22 48 18 42 22 30 Z" fill="#c1121f" stroke="#7a0a12" stroke-width="1.2"/>'+
+      '<path d="M18 54 L84 54 C92 54 94 48 90 44" stroke="#f5c451" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+      '<path d="M34 48 L32 54 M70 48 L72 54" stroke="#f5c451" stroke-width="2.5"/>'+
+      '<path d="M24 34 L78 34" stroke="#f5c451" stroke-width="1.5" opacity=".9"/>'+
+      /* gift sack */
+      '<path d="M26 30 C24 18 34 14 38 22 C40 26 38 30 36 30 Z" fill="#6d4c2f"/>'+
+      /* santa */
+      '<path d="M44 30 C44 22 48 18 54 18 C60 18 64 22 64 30 Z" fill="#d62828"/>'+
+      '<circle cx="56" cy="14" r="6" fill="#f7cfae"/>'+
+      '<path d="M50 14 C50 22 54 25 56.5 25 C59 25 63 22 63 14 C60 17 53 17 50 14 Z" fill="#fff"/>'+
+      '<path d="M49 11 C51 3 61 2 65 8 L70 12" stroke="#d62828" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+      '<path d="M49 11 L63 9" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'+
+      '<circle cx="71" cy="13" r="2.6" fill="#fff"/>'+
+      '<circle cx="58" cy="13" r=".9" fill="#2a1a14"/>'+
+      '<path d="M62 24 L84 20" stroke="#d62828" stroke-width="3" stroke-linecap="round"/>'+
+      /* reins */
+      '<path d="M80 22 C110 26 130 26 150 30" stroke="#7a4a1c" stroke-width="1.5" fill="none"/>'+
+      /* reindeer */
+      '<ellipse cx="160" cy="34" rx="20" ry="8" fill="#8b5a2b"/>'+
+      '<path d="M146 38 L140 50 M152 40 L150 52 M168 40 L172 52 M174 38 L182 48" stroke="#6b4423" stroke-width="3" stroke-linecap="round"/>'+
+      '<path d="M176 30 L184 20" stroke="#8b5a2b" stroke-width="6" stroke-linecap="round"/>'+
+      '<ellipse cx="189" cy="18" rx="7" ry="5" fill="#8b5a2b"/>'+
+      '<circle cx="196" cy="19" r="3" fill="#e63946"/>'+
+      '<circle cx="188" cy="16" r="1" fill="#1b1b1b"/>'+
+      '<path d="M184 13 L180 4 M180 4 L176 6 M180 4 L182 0 M188 13 L190 4 M190 4 L194 2 M190 4 L188 0" stroke="#c8a165" stroke-width="1.8" stroke-linecap="round"/>'+
+      '<path d="M148 32 C152 28 164 28 170 32" stroke="#f5c451" stroke-width="2" fill="none"/>'+
+    '</svg>';
+
+    var HAT = '<svg viewBox="0 0 34 30" aria-hidden="true"><path d="M4 24 C6 12 14 4 24 4 C28 4 31 8 31 13 L27 12 C24 9 20 10 18 14 L22 24 Z" fill="#d62828" stroke="#8f1515" stroke-width="1"/><rect x="1" y="21" width="25" height="7" rx="3.5" fill="#fff" stroke="#c9c9d6" stroke-width=".8"/><circle cx="30" cy="15" r="3.6" fill="#fff" stroke="#c9c9d6" stroke-width=".8"/></svg>';
+
+    function pad(n){ return (n<10?'0':'')+n; }
+    function countHTML(){
+      var now = Date.now();
+      if(now >= NY){
+        return '<span class="ny-hello">'+(now < DAY2 ? 'Happy New Year 2027! 🎉' : 'Happy New Year 2027 ✨')+'</span>';
+      }
+      var s = Math.max(0, Math.floor((NY-now)/1000));
+      var d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60), sec = s%60;
+      var box = function(v,l){ return '<span class="ny-d"><b>'+pad(v)+'</b><small>'+l+'</small></span>'; };
+      return '<span>Countdown to 2027 (Egypt time)</span><span class="ny-digits">'+(d>0?box(d,'days'):'')+box(h,'hrs')+box(m,'min')+box(sec,'sec')+'</span>';
+    }
+
+    /* ---- fireworks in the hero ---- */
+    function fireworks(head, ms){
+      if(reduce || !root.classList.contains('ny-motion')) return;
+      var c = head.querySelector('.ny-fx'); if(!c) return;
+      var ctx = c.getContext('2d'); if(!ctx) return;
+      var W, H, dpr = Math.min(2, window.devicePixelRatio||1);
+      function size(){ W = head.clientWidth; H = head.clientHeight; c.width = W*dpr; c.height = H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
+      size();
+      var cols = ['#f5c451','#ff6b6b','#8be9fd','#b9f18a','#ffffff','#ff9de2'];
+      var parts = [], end = Date.now() + (ms||7000), nextBurst = 0;
+      function burst(){
+        var x = W*(0.15+Math.random()*0.7), y = H*(0.15+Math.random()*0.45), col = cols[Math.floor(Math.random()*cols.length)];
+        for(var i=0;i<64;i++){ var a = Math.PI*2*i/64, v = 1.8+Math.random()*3.2; parts.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,col:col}); }
+      }
+      function step(){
+        var now = Date.now();
+        if(now < end && now > nextBurst){ burst(); nextBurst = now + 380 + Math.random()*420; }
+        ctx.clearRect(0,0,W,H);
+        for(var i=parts.length-1;i>=0;i--){
+          var p = parts[i]; p.x+=p.vx; p.y+=p.vy; p.vy+=0.035; p.vx*=0.985; p.vy*=0.985; p.life-=0.012;
+          if(p.life<=0){ parts.splice(i,1); continue; }
+          ctx.globalAlpha = Math.max(0,p.life); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x,p.y,2.6,0,Math.PI*2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        if(now < end || parts.length) requestAnimationFrame(step); else ctx.clearRect(0,0,W,H);
+      }
+      requestAnimationFrame(step);
+    }
+
+    /* ---- decorate the home hero whenever it is rendered ---- */
+    var timer = null, celebrated = false;
+    function decorate(){
+      var head = document.querySelector('#app .home-head');
+      if(!head || head.getAttribute('data-ny')) return;
+      head.setAttribute('data-ny','1');
+      var h1 = head.querySelector('h1'); if(h1){ var k = document.createElement('div'); k.className = 'ny-kicker'; k.textContent = '✨ Happy New Year 2027 ✨'; head.insertBefore(k, h1); }
+      var cv = document.createElement('canvas'); cv.className = 'ny-fx'; head.insertBefore(cv, head.firstChild);
+      var b = document.createElement('div'); b.className = 'ny-bells'; b.innerHTML = BELLS; b.title = 'Happy New Year from the QIC Travel Team'; head.appendChild(b);
+      
+      var cnt = document.createElement('div'); cnt.className = 'ny-count'; cnt.innerHTML = countHTML(); head.appendChild(cnt);
+      clearInterval(timer);
+      var before = Date.now() < NY;
+      timer = setInterval(function(){
+        if(!document.body.contains(cnt)){ clearInterval(timer); return; }
+        cnt.innerHTML = countHTML();
+        if(before && Date.now() >= NY){ before = false; fireworks(head, 12000); }
+      }, 1000);
+      var now = Date.now(), seen = false;
+      try{ seen = sessionStorage.getItem('qic-kb-ny-fw') === '1'; }catch(e){}
+      if(now >= NY && now < DAY2 && !seen && !celebrated){ celebrated = true; try{ sessionStorage.setItem('qic-kb-ny-fw','1'); }catch(e){} setTimeout(function(){ fireworks(head, 6000); }, 600); }
+    }
+
+    /* ---- string lights under the top bar ---- */
+    function garland(){
+      var strip = document.querySelector('.topstrip'); if(!strip || strip.querySelector('.ny-garland')) return;
+      var g = document.createElement('div'); g.className = 'ny-garland';
+      strip.appendChild(g);
+      var cols = ['#e63946','#f5c451','#2fbf71','#4cc9f0','#b388ff'];
+      function build(){
+        var w = strip.clientWidth, n = Math.max(6, Math.floor(w/34)), html = '<svg preserveAspectRatio="none" viewBox="0 0 '+w+' 16"><path d="';
+        for(var i=0;i<n;i++){ var x0 = i*w/n, x1 = (i+1)*w/n; html += (i?'':'M0 2 ')+'Q'+((x0+x1)/2)+' 9 '+x1+' 2 '; }
+        html += '" fill="none" stroke="#6b6b7e" stroke-width="1.2" opacity=".7"/></svg>';
+        for(var j=0;j<n;j++){ var x = (j+0.5)*w/n - 3.5; html += '<span class="ny-bulb" style="left:'+x.toFixed(1)+'px;color:'+cols[j%cols.length]+';animation-delay:'+((j%5)*0.35).toFixed(2)+'s"></span>'; }
+        g.innerHTML = html;
+      }
+      build(); var t; window.addEventListener('resize', function(){ clearTimeout(t); t = setTimeout(build, 200); });
+    }
+
+    /* ---- Santa hat on the logo ---- */
+    function hat(){
+      var brand = document.querySelector('.brand'); if(!brand || brand.querySelector('.ny-hat')) return;
+      var h = document.createElement('span'); h.className = 'ny-hat'; h.innerHTML = HAT; brand.insertBefore(h, brand.firstChild);
+    }
+
+    /* ---- gentle snow behind the content ---- */
+    var snow = null;
+    function startSnow(){
+      if(reduce || snow || !root.classList.contains('ny-motion')) return;
+      var c = document.createElement('canvas'); c.id = 'nySnow'; document.body.insertBefore(c, document.body.firstChild);
+      var ctx = c.getContext('2d'); if(!ctx){ c.remove(); return; }
+      var W, H, dpr = Math.min(2, window.devicePixelRatio||1), flakes = [], raf = 0;
+      function size(){ W = window.innerWidth; H = window.innerHeight; c.width = W*dpr; c.height = H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
+      size(); window.addEventListener('resize', size);
+      var n = Math.min(90, Math.round(W*H/16000));
+      for(var i=0;i<n;i++) flakes.push({x:Math.random()*W, y:Math.random()*H, r:1+Math.random()*2.6, s:0.35+Math.random()*0.9, d:Math.random()*Math.PI*2});
+      /* falling decorations: gift boxes, bells, red and blue baubles (pre-drawn sprites) */
+      function sprite(kind, sz){
+        var cv = document.createElement('canvas'), S = Math.ceil(sz*dpr*1.6); cv.width = S; cv.height = S;
+        var g = cv.getContext('2d'); g.scale(S/32, S/32); g.lineJoin = 'round';
+        if(kind === 'gift'){
+          var box = ['#e63946','#2fbf71','#4361ee','#b388ff'][Math.floor(Math.random()*4)], rib = box === '#e63946' ? '#f5c451' : '#ffffff';
+          g.fillStyle = box; g.fillRect(6,13,20,15); g.fillStyle = box; g.fillRect(4.5,9,23,5.5);
+          g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(6,14.5,20,2);
+          g.fillStyle = rib; g.fillRect(14.2,9,3.6,19); g.fillRect(4.5,10.6,23,2.4);
+          g.beginPath(); g.ellipse(12.5,7.2,4,2.6,-0.5,0,Math.PI*2); g.ellipse(19.5,7.2,4,2.6,0.5,0,Math.PI*2); g.fill();
+          g.beginPath(); g.arc(16,8.4,1.8,0,Math.PI*2); g.fill();
+        } else if(kind === 'bell'){
+          var gr = g.createLinearGradient(8,6,24,26); gr.addColorStop(0,'#ffe08a'); gr.addColorStop(.6,'#f5c451'); gr.addColorStop(1,'#c8892a');
+          g.fillStyle = gr; g.beginPath(); g.moveTo(16,6); g.bezierCurveTo(9,6,9,15,8.5,20); g.quadraticCurveTo(8,23,5,25); g.lineTo(27,25); g.quadraticCurveTo(24,23,23.5,20); g.bezierCurveTo(23,15,23,6,16,6); g.fill();
+          g.strokeStyle = '#a86b1c'; g.lineWidth = 1; g.stroke();
+          g.fillStyle = '#c8892a'; g.beginPath(); g.arc(16,27,2.6,0,Math.PI*2); g.fill();
+          g.fillStyle = '#d62828'; g.beginPath(); g.ellipse(12.6,4.6,3.4,2.2,-0.4,0,Math.PI*2); g.ellipse(19.4,4.6,3.4,2.2,0.4,0,Math.PI*2); g.fill();
+          g.beginPath(); g.arc(16,5,1.8,0,Math.PI*2); g.fill();
+          g.strokeStyle = 'rgba(255,243,196,.8)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(12.2,11); g.quadraticCurveTo(11,16,11,21); g.stroke();
+        } else {
+          var red = kind === 'ballRed', base = red ? '#d62828' : '#2563eb', dark = red ? '#8f1515' : '#1e3a8a', lite = red ? '#ff8a8a' : '#93c5fd';
+          var rg = g.createRadialGradient(12.5,14,1.5,16,18,11.5); rg.addColorStop(0,lite); rg.addColorStop(.45,base); rg.addColorStop(1,dark);
+          g.fillStyle = rg; g.beginPath(); g.arc(16,18.5,10.5,0,Math.PI*2); g.fill();
+          g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1.2; g.beginPath(); g.arc(16,18.5,7.5,0.15*Math.PI,0.85*Math.PI); g.stroke();
+          g.fillStyle = '#f5c451'; g.fillRect(12.8,6,6.4,3.6); g.strokeStyle = '#c8892a'; g.lineWidth = 1; g.strokeRect(12.8,6,6.4,3.6);
+          g.strokeStyle = '#c8892a'; g.lineWidth = 1.2; g.beginPath(); g.arc(16,4.4,2,0,Math.PI*2); g.stroke();
+          g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.ellipse(12.2,14.2,2.2,1.3,-0.7,0,Math.PI*2); g.fill();
+        }
+        return cv;
+      }
+      var kinds = ['gift','bell','ballRed','ballBlue','gift','ballRed','ballBlue'], deco = [];
+      var m = Math.max(10, Math.min(20, Math.round(W*H/60000)));
+      for(var j=0;j<m;j++){
+        var k = kinds[j%kinds.length], sz = 16+Math.random()*10;
+        var D0 = sz*1.6; deco.push({img:sprite(k,sz), dw:D0, dh:D0, x:Math.random()*W, y:Math.random()*H, s:0.45+Math.random()*0.55, d:Math.random()*Math.PI*2, w:0.8+Math.random()*0.8, a:0.8});
+      }
+      /* Santa's sleigh falls too */
+      var sl = new Image(); sl.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(SLEIGH.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="400" height="128" '));
+      var ns = W < 700 ? 1 : 2;
+      for(var t=0;t<ns;t++){ var sw = W < 700 ? 80 : 100 + Math.random()*20; deco.push({img:sl, dw:sw, dh:sw*0.32, x:Math.random()*W, y:Math.random()*H, s:0.5+Math.random()*0.35, d:Math.random()*Math.PI*2, w:0.7, a:0.9}); }
+      function col(){ return root.getAttribute('data-theme')==='dark' ? 'rgba(255,255,255,0.75)' : 'rgba(132,140,210,0.55)'; }
+      function step(){
+        ctx.clearRect(0,0,W,H); ctx.fillStyle = col();
+        for(var i=0;i<flakes.length;i++){
+          var f = flakes[i]; f.y += f.s; f.d += 0.012; f.x += Math.sin(f.d)*0.45;
+          if(f.y > H+4){ f.y = -4; f.x = Math.random()*W; }
+          ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,Math.PI*2); ctx.fill();
+        }
+        for(var q=0;q<deco.length;q++){
+          var o = deco[q]; o.y += o.s; o.d += 0.016; o.x += Math.sin(o.d)*0.35;
+          if(o.y > H + o.dw){ o.y = -o.dw; o.x = Math.random()*W; }
+          if(o.img.complete === false) continue;
+          ctx.save(); ctx.globalAlpha = o.a; ctx.translate(o.x, o.y); ctx.rotate(Math.sin(o.d*o.w)*0.32);
+          ctx.drawImage(o.img, -o.dw/2, -o.dh/2, o.dw, o.dh); ctx.restore();
+        }
+        raf = requestAnimationFrame(step);
+      }
+      raf = requestAnimationFrame(step);
+      document.addEventListener('visibilitychange', function(){ if(!snow) return; if(document.hidden){ cancelAnimationFrame(raf); } else { raf = requestAnimationFrame(step); } });
+      snow = {stop:function(){ cancelAnimationFrame(raf); c.remove(); snow = null; }};
+    }
+
+    /* ---- on/off switch in the top bar ---- */
+    function toggleBtn(){
+      var tt = document.getElementById('themeToggle'); if(!tt || document.getElementById('nyToggle')) return;
+      var b = document.createElement('button'); b.id = 'nyToggle'; b.type = 'button'; b.className = 'theme-toggle ny-toggle';
+      function sync(){ var on = root.classList.contains('ny-motion'); b.textContent = '❄️'; b.classList.toggle('off', !on);
+        b.title = on ? 'Turn off festive effects (snow, Santa pointer, lights)' : 'Turn on festive effects'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+      b.addEventListener('click', function(){
+        var on = !root.classList.contains('ny-motion');
+        root.classList.toggle('ny-motion', on);
+        try{ if(on) localStorage.removeItem(KEY); else localStorage.setItem(KEY,'1'); }catch(e){}
+        if(on) startSnow(); else if(snow) snow.stop();
+        sync();
+      });
+      sync(); tt.parentNode.insertBefore(b, tt);
+    }
+
+    function init(){
+      hat(); garland(); toggleBtn(); decorate(); startSnow();
+      var app = document.getElementById('app');
+      if(app && window.MutationObserver) new MutationObserver(decorate).observe(app, {childList:true});
+    }
+    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  }catch(e){ try{ document.documentElement.classList.remove('ny','ny-motion'); }catch(_){} }
 })();
 </script>
 </body>
